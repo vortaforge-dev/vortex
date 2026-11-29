@@ -18,7 +18,7 @@ targets and world assumptions are in [COMPATIBILITY.md](COMPATIBILITY.md).
 | `api/player/` | Player helpers (moved from top-level `player/` in 0.4.0): `get/*`, `is/*`, `var/*`, `run/*`, plus `inv/` and `team/` | Yes |
 | `api/input/` | Text-input capture (moved from top-level `input/` in 0.4.0): `anvil`, `sign`, `lectern`, ... with `give/*`, `summon/*` and `validate/*` | Yes |
 | `api/tui/` | Text-UI helpers (moved from top-level `tui/` in 0.4.0) | Yes |
-| `api/dialog/` | Runtime dialog builder (`begin`, `title`, `body`, `button`, `input`, `show`, ...): per-player tickets route non-OP button clicks back to server functions. Ported from Modalith 2.2.0, see https://github.com/vortaforge/docs and `NOTICE-modalith.md` | Yes |
+| `api/dialog/` | Runtime dialog builder (`begin`, `title`, `body`, `button`, `input`, `show`, ...): per-player tickets route non-OP button clicks back to server functions. Ported from Modalith 2.2.0, see https://github.com/vortaforge-dev/docs and `NOTICE-modalith.md` | Yes |
 | `events/`, `world/` | Event bus; world helpers (`block/*`, `region/*`, `time/*`, `entity/*`, `weather`) | Yes |
 | `systems/` | Reusable building blocks (`math`, `string`, `hook`, `flag`, `rng`, `uuid`, `log`, ...) | Yes |
 | `systems/lib/` | Scheduling toolkit, one folder per feature: `schedule/`, `wait/`, `repeat/`, `once/`, `debounce/`, `queue/`, `for_each/`, `batch/`, `fiber/`, `string/` (moved from `core/lib/` in 0.4.0) | Yes |

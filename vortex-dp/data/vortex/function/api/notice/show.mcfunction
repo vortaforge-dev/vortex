@@ -34,10 +34,10 @@ function vortex:api/dialog/body {text:{text:"Personal data. A datapack cannot se
 function vortex:api/dialog/body {text:{text:"No sandbox. Minecraft does not isolate datapacks. Every datapack, this one included, can run commands at the server's function permission level (2 by default). Vortex contains no op, stop or ban commands, but its dialog module can run commands that other datapacks give it. Only install datapacks you trust.",color:"red"},width:300}
 
 # 6. Reporting
-function vortex:api/dialog/body {text:{text:"Report problems at github.com/vortaforge/vortex/issues (a free GitHub account is needed). No GitHub account? Tell the person who runs your server and ask them to report it.",color:"aqua"},width:300}
+function vortex:api/dialog/body {text:{text:"Report problems at github.com/vortaforge-dev/vortex/issues (a free GitHub account is needed). No GitHub account? Tell the person who runs your server and ask them to report it.",color:"aqua"},width:300}
 
-function vortex:api/dialog/native_action/open_url {label:{text:"Report a problem"},url:"https://github.com/vortaforge/vortex/issues"}
-function vortex:api/dialog/native_action/open_url {label:{text:"Source and changelog"},url:"https://github.com/vortaforge/vortex"}
+function vortex:api/dialog/native_action/open_url {label:{text:"Report a problem"},url:"https://github.com/vortaforge-dev/vortex/issues"}
+function vortex:api/dialog/native_action/open_url {label:{text:"Source and changelog"},url:"https://github.com/vortaforge-dev/vortex"}
 function vortex:api/dialog/button {label:{text:"I understand"},callback:[{type:"close"}],payload:{}}
 
 return run function vortex:api/dialog/show
