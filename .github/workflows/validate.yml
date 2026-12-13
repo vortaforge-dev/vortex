@@ -63,6 +63,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Test that the namespace checker fails closed
+        run: node scripts/test-check-namespace.mjs
+
       - name: Check vortex prefix discipline (vortex-dp-1.21.8)
         run: node scripts/check-namespace.mjs vortex-dp-1.21.8
 

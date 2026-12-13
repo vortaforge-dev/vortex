@@ -8,24 +8,20 @@
 // other's state. Lines with macro arguments ($(name)) are skipped: the name
 // there is chosen by the caller, not by this pack. Comment lines are skipped
 // too (they contain examples for other packs).
-// Exit code 1 when any violation is found.
-import { readFileSync, readdirSync } from 'node:fs'
+// Exit code 1 when a violation is found, 2 when the requested tree cannot be
+// checked completely (missing/empty/unreadable data directory).
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 const root = resolve(process.argv[2] ?? 'vortex-dp')
 const dataDir = join(root, 'data')
 
 const violations = []
+const readErrors = []
 const report = (file, line, kind, name) => violations.push(`${file}:${line}: ${kind} "${name}" is not vortex-prefixed`)
 
 function* walk(dir) {
-	let entries
-	try {
-		entries = readdirSync(dir, { withFileTypes: true })
-	} catch {
-		return
-	}
-	for (const entry of entries) {
+	for (const entry of readdirSync(dir, { withFileTypes: true })) {
 		if (entry.isSymbolicLink()) continue
 		const path = join(dir, entry.name)
 		if (entry.isDirectory()) yield* walk(path)
@@ -33,15 +29,35 @@ function* walk(dir) {
 	}
 }
 
+try {
+	if (!statSync(dataDir).isDirectory()) throw new Error('not a directory')
+} catch (error) {
+	console.error(`Namespace check incomplete: cannot access data directory ${dataDir}: ${error.message}`)
+	process.exit(2)
+}
+
+let files
+try {
+	files = [...walk(dataDir)]
+} catch (error) {
+	console.error(`Namespace check incomplete: cannot enumerate ${dataDir}: ${error.message}`)
+	process.exit(2)
+}
+if (files.length === 0) {
+	console.error(`Namespace check incomplete: no files found under ${dataDir}`)
+	process.exit(2)
+}
+
 const OBJECTIVE_PREFIX = 'vortex.'
 const NAMESPACE_PREFIX = 'vortex:'
 
-for (const file of walk(dataDir)) {
+for (const file of files) {
 	const rel = file.replace(root + '/', '')
 	let text
 	try {
 		text = readFileSync(file, 'utf8')
-	} catch {
+	} catch (error) {
+		readErrors.push(`${file}: ${error.message}`)
 		continue
 	}
 	if (file.endsWith('.mcfunction')) {
@@ -77,9 +93,14 @@ for (const file of walk(dataDir)) {
 	}
 }
 
+if (readErrors.length) {
+	console.error(`Namespace check incomplete: ${readErrors.length} file(s) could not be read`)
+	for (const error of readErrors) console.error(`  ${error}`)
+}
 if (violations.length) {
 	console.error(`Namespace check failed: ${violations.length} violation(s) under ${root}`)
 	for (const v of violations) console.error(`  ${v}`)
-	process.exit(1)
 }
+if (readErrors.length) process.exit(2)
+if (violations.length) process.exit(1)
 console.log(`Namespace check passed: all names under ${root} are vortex-prefixed`)

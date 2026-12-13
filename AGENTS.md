@@ -6,7 +6,8 @@ Validation is static by default:
 
 - `scripts/spyglass-check.mjs` (Spyglass) must finish with 0 errors /
   0 warnings;
-- `scripts/check-namespace.mjs` must pass;
+- `node scripts/test-check-namespace.mjs` must pass, and
+  `scripts/check-namespace.mjs` must pass for both pack roots;
 - every JSON file in the pack must parse;
 - the `git diff` must be reviewed against the target Minecraft version's
   documented changes.
