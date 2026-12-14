@@ -1,0 +1,13 @@
+{
+  "name": "@vortaforge/vortex-validation",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test-callback-contract.mjs && node test-spyglass-scan.mjs"
+  },
+  "devDependencies": {
+    "@spyglassmc/core": "0.4.57",
+    "@spyglassmc/java-edition": "0.3.70",
+    "@spyglassmc/mcdoc": "0.3.61"
+  }
+}

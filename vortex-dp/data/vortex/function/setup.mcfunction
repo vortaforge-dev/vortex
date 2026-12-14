@@ -2,6 +2,12 @@
 # it printed 20+ console lines per load and reported nothing real).
 
 # Initialization
+# A callback handler can hit the command limit before the runner's pop commands.
+# Clear its scratch state on every load/reload so one interrupted call cannot
+# poison the next callback run.
+data remove storage vortex:callback stack
+data remove storage vortex:callback top
+data remove storage vortex:callback in
 
 # Step 0.5: Load Begin
 

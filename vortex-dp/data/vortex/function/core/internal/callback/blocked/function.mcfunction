@@ -11,7 +11,8 @@
 #   execute if data storage vortex:callback top{id:"vortex:macro_function_blocked"} run function mypack:on_blocked
 #   (the blocked function path is in vortex:callback stack[-1].site)
 #
-# RETURN 0: the guarded function still stops, exactly as before.
+# RETURN 0: the guard call site must propagate this status with `return run function`;
+# a plain `run function` would let the caller continue. All macro_function guard sites do this.
 
 $data modify storage vortex:callback in set value {id:"vortex:macro_function_blocked",module:"macro_function",site:"$(site)"}
 function vortex:core/internal/callback/run
