@@ -1,8 +1,12 @@
 # Vortex (0.5.0)
 
 Library pack: it provides functions for other datapacks and does nothing useful on its own.
-Targets Minecraft 26.4-snapshot-10 (data pack format 128.0). Renamed and reorganized from
-macroEngine-Datapack-v26.3; old-to-new names for this layout are listed in `RENAMES.md`.
+Two separate builds are shipped: `vortex-dp-1.21.8/` (metadata declares
+1.21.7–1.21.8; runtime checks documented only for 1.21.8) and `vortex-dp/`
+(exact target 26.4-snapshot-10, data pack format 128.0). There is no pre-1.21
+folder-layout build and no general Minecraft-version range claim. Renamed and
+reorganized from macroEngine-Datapack-v26.3; old-to-new names for this layout
+are listed in `RENAMES.md`.
 
 The datapack itself lives in **`vortex-dp/`** (that folder's `pack.mcmeta` + `data/`
 are the pack root; release zips are built from it). This repository root only adds
@@ -53,6 +57,7 @@ execute if data storage vortex:callback top{id:"mypack:round_won"} run function 
 - Tags: `#vortex:callback/dispatch` sees every callback. `#vortex:callback/macro_cmd` and `#vortex:callback/macro_function` additionally run for callbacks with `module:"macro_cmd"` / `"macro_function"`.
 - Macro execution toggles: `module_macro_cmd` (every caller-supplied `$$(cmd)` line) and `module_macro_function` (every caller-supplied `$function $(id)` line) both default to `1b` (on = macro runs). Switch them with `vortex:api/toggle/macro_cmd/{true,false}` and `vortex:api/toggle/macro_function/{true,false}` (vortex.admin only), the toggle menu, or `core/config/set`. When a toggle is off (0b), the guarded site does not run the macro; it reports itself through `vortex:core/internal/callback/run` as `vortex:macro_cmd_blocked` / `vortex:macro_function_blocked` with `top.site` naming the blocked function. The macro value itself is not forwarded. `$function` lines with a fixed target are not toggled, so switching off cannot break the engine itself.
 - Handlers only read `top` (a copy of `stack[-1]`; `stack[-1]{...}` is not valid NBT path syntax, so filter on `top{...}`). Nesting is allowed up to 8 levels.
+- The runner's `return 0` is local to that function. A caller that must stop its own remaining commands must propagate the result with `return run function`; all current macro-toggle guard call sites use `execute ... run return run function ...` before the dynamic macro line. A plain `run function` would not stop the caller.
 
 ## Debug output (`systems/dbg`)
 

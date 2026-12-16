@@ -21,5 +21,7 @@
 #   function vortex:api/callback/run
 #
 # RETURN 1 when dispatched, 0 when rejected (reason in dbg.err, see systems/dbg/show).
+# A caller that needs to stop its own function on rejection must use `return run function`
+# at its call site; a plain `function` call returns here and the caller continues.
 
 return run function vortex:core/internal/callback/run

@@ -5,45 +5,54 @@ This file states what Vortex needs from the world it runs in, what it
 deliberately does **not** assume, and which Minecraft versions it targets.
 If a requirement is not written here, Vortex does not have it.
 
-## Version target
+## Version targets
 
-| Item | Value |
-|---|---|
-| Minecraft Java Edition | **26.4-snapshot-10** |
-| Data pack format | **128.0** (`min_format`/`max_format` in `vortex-dp/pack.mcmeta`; the single `pack_format` field was removed in 1.21.9) |
-| Pack version | 0.5.0 (`vortex-dp/data/vortex/function/core/version/define.mcfunction` is the single source) |
-| Persistent-state schema | 1 (`vortex:engine global.state_version`, see "State and migrations") |
+| Pack root | Declared target | Folder layout | Validation recorded |
+|---|---|---|---|
+| `vortex-dp-1.21.8/` | `pack_format: 81`; description says 1.21.7–1.21.8 | Post-1.21 singular `function` / `tags/function` | Local 1.21.8 server tests are recorded for selected behaviors in `CHANGELOG.md`; this is not an exhaustive feature matrix and does not establish 1.21.7 runtime support. |
+| `vortex-dp/` | Minecraft **26.4-snapshot-10**, `min_format`/`max_format` **128** | Post-1.21 singular `function` / `tags/function` | The 0.5.0 port was validated on a local 26.4-snapshot-10 server under the lockdown in `AGENTS.md`. |
 
-The target is a snapshot, so the grammar below is exactly the one of
-26.4-snapshot-10; nothing older is accepted (`min_format` = `max_format` =
-128). Notable version-sensitive features:
+These are two separate builds; do not read one pack's target as a range for
+the other. The 26.4 pack version is 0.5.0
+(`vortex-dp/data/vortex/function/core/version/define.mcfunction` is the single
+source); its persistent-state schema is 1 (`vortex:engine
+global.state_version`, see "State and migrations").
 
-- function macros (`$` lines) — since 1.20.2;
-- SNBT-style text components and the `dialog` command family — 1.21.6+;
+### Macro and folder-layout limits
+
+- Native function macros (`$` lines) were introduced in **1.20.2**; 1.20.3+
+  is the conservative minimum when discussing the macro feature alone. That
+  language feature does **not** make either shipped Vortex build compatible
+  with 1.20.x.
+- Both shipped roots use the post-1.21 singular paths `function` and
+  `tags/function`. Pre-1.21 data packs use `functions` and `tags/functions`.
+  There is no pre-1.21 Vortex overlay or build in this repository. Supporting
+  such a release requires a separate legacy layout/build and version-specific
+  validation; changing only `pack.mcmeta` is not enough.
+- No compatibility is claimed for versions beyond the exact targets above.
+  In particular, the 1.21.8 pack's metadata description is not evidence of
+  broad support across 1.21.x, and the 26.4 snapshot target is intentionally
+  not generalized to earlier or later snapshots.
+
+### 26.4-snapshot-10 version-sensitive features
+
+The grammar in `vortex-dp/` is the one for exactly 26.4-snapshot-10. It uses:
+
+- SNBT-style text components and the `dialog` command family (1.21.6+);
 - data-component NBT paths on items/blocks (e.g. `components."..."`);
-- game rules are registry entries with snake_case IDs since 1.21.11
-  (`advance_time`, not `doDaylightCycle`) — `api/cmd/gamerule` passes rule
-  names through, so callers must use the new names;
-- the 26.x world-clock `time` grammar: `time query day` (ticks into the
-  day) and `time query day repetition` (day count) replace the removed
-  `time query daytime` / old `time query day` meanings, and
-  `time rate <rate>` sets the clock speed (`api/cmd/set_clock_rate`);
-- entity predicates use component keys since 26.2: `minecraft:entity_type`
-  and `minecraft:type_specific/<type>` replace `type` / `type_specific`;
-  unrecognised entity-predicate keys are now rejected, not ignored;
-- loot conditions and loot functions dispatch on `"type"` (the old
-  `"condition"` / `"function"` dispatch keys are gone), `value_check` was
-  split into `int_value_check` / `float_value_check`, and advancement
-  criteria take single condition objects instead of condition lists;
-- `/item` and `execute if/unless items` take slot sources since 26.3 —
-  plain slot names (`weapon.mainhand`, `container.0`, `contents`, …) remain
-  valid slot sources and are what Vortex uses.
+- game rules as registry entries with snake_case IDs since 1.21.11
+  (`advance_time`, not `doDaylightCycle`) — callers must use the new names;
+- the 26.x world-clock `time` grammar, including `time query day repetition`
+  and `time rate <rate>`;
+- component-key entity predicates since 26.2;
+- loot conditions/functions dispatched on `"type"`, split
+  `int_value_check`/`float_value_check`, and single-object advancement
+  criteria;
+- slot sources for `/item` and `execute if/unless items` since 26.3.
 
-Outside 26.4-snapshot-10 the pack is **not supported**: earlier versions
-cannot read format 128 (and lack the grammars above), later versions are
-untested. When the target moves, the move must update `pack.mcmeta`, this
-table, the Spyglass versions pinned in `.github/workflows/validate.yml`,
-and be re-validated end to end — a format bump alone is not a port.
+When either target moves, update its own `pack.mcmeta`, this table and the
+Spyglass versions pinned in `.github/workflows/validate.yml`, then validate
+that build against the intended game. A format bump alone is not a port.
 
 ## Requirements
 

@@ -5,10 +5,11 @@ import { ErrorSeverity, EventDispatcher, fileUtil, ProfilerFactory, Service, Uri
 import { NodeJsExternals } from '@spyglassmc/core/lib/nodejs.js'
 import * as je from '@spyglassmc/java-edition'
 import * as mcdoc from '@spyglassmc/mcdoc'
-import { mkdtempSync, readFileSync, readdirSync } from 'node:fs'
+import { mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { scanProjectSources } from './scan-project-sources.mjs'
 
 const root = resolve(process.argv[2] ?? '.')
 const cacheRoot = process.env.SPYGLASS_CACHE_DIR ?? mkdtempSync(join(tmpdir(), 'spyglass-cache-'))
@@ -41,6 +42,7 @@ const logger = {
 // file is tracked before analysis.
 class StaticFileWatcher extends EventDispatcher {
 	#store = new UriStore()
+	#sourceFileCount = 0
 	constructor(roots) {
 		super()
 		this.roots = roots
@@ -48,29 +50,19 @@ class StaticFileWatcher extends EventDispatcher {
 	get watchedFiles() {
 		return this.#store
 	}
+	get sourceFileCount() {
+		return this.#sourceFileCount
+	}
 	async ready() {
 		for (const rootUri of this.roots) {
-			this.#scan(fileURLToPath(rootUri))
+			const root = fileURLToPath(rootUri)
+			scanProjectSources(root, (path) => {
+				this.#store.add(pathToFileURL(path).toString())
+				this.#sourceFileCount++
+			})
 		}
 	}
 	async close() {}
-	#scan(dir) {
-		let entries
-		try {
-			entries = readdirSync(dir, { withFileTypes: true })
-		} catch {
-			return
-		}
-		for (const entry of entries) {
-			if (entry.isSymbolicLink()) continue
-			if (entry.isDirectory()) {
-				if (entry.name.startsWith('.') || entry.name === 'node_modules' || entry.name === '__pycache__') continue
-				this.#scan(join(dir, entry.name))
-			} else if (entry.isFile()) {
-				this.#store.add(pathToFileURL(join(dir, entry.name)).toString())
-			}
-		}
-	}
 }
 
 const service = new Service({
@@ -91,8 +83,17 @@ service.project.on('documentErrored', ({ uri, errors }) => {
 })
 
 await service.project.init()
-await service.project.ready({ projectRootsWatcher: new StaticFileWatcher(projectRoots) })
-const analysis = await service.project.analyzeProject()
+const projectWatcher = new StaticFileWatcher(projectRoots)
+let analysis
+try {
+	await service.project.ready({ projectRootsWatcher: projectWatcher })
+	analysis = await service.project.analyzeProject()
+} catch (error) {
+	const detail = error instanceof Error ? error.message : String(error)
+	console.error(`::error::Spyglass project scan/analysis failed: ${detail}`)
+	await service.project.close?.()
+	process.exit(1)
+}
 
 // Known Spyglass false positives, suppressed with a hard count cap.
 // Each entry matches one exact diagnostic shape (file and/or message, at one
@@ -241,9 +242,19 @@ if (setupFailures > 0) {
 	process.exit(1)
 }
 
-// An empty analysis means the checker validated nothing; never pass silently.
+// A scan must discover the expected datapack source types, and Spyglass must
+// analyze exactly that set. A partial scan or an analyzer silently skipping a
+// file is a failed check, not a smaller-but-green result.
+if (projectWatcher.sourceFileCount === 0) {
+	console.error(`::error::Spyglass discovered 0 .mcfunction/.json/.mcmeta files under ${root}; refusing to pass an empty check`)
+	process.exit(1)
+}
 if (!analysis || analysis.totalFiles === 0) {
 	console.error(`::error::Spyglass analyzed 0 files under ${root}; refusing to pass an empty check`)
+	process.exit(1)
+}
+if (analysis.analyzedFiles !== projectWatcher.sourceFileCount) {
+	console.error(`::error::Spyglass analyzed ${analysis.analyzedFiles ?? 0} of ${projectWatcher.sourceFileCount} discovered datapack source files under ${root}; refusing a partial check`)
 	process.exit(1)
 }
 
@@ -254,6 +265,6 @@ if (suppressedTotal > 0) {
 		if (count > 0) console.log(`note: suppressed ${count} known diagnostic(s) [${rule.id}] — ${rule.reason}`)
 	}
 }
-console.log(`Spyglass finished: ${errors} error(s), ${warnings} warning(s) in ${analysis.analyzedFiles} file(s); ${suppressedTotal} known false positive(s) suppressed`)
+console.log(`Spyglass finished: ${errors} error(s), ${warnings} warning(s) in ${analysis.analyzedFiles}/${projectWatcher.sourceFileCount} discovered source file(s); ${suppressedTotal} known false positive(s) suppressed`)
 await service.project.close?.()
 process.exit(errors > 0 ? 1 : 0)
