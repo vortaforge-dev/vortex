@@ -1,8 +1,8 @@
 # Vortex (0.5.0)
 
 Library pack: it provides functions for other datapacks and does nothing useful on its own.
-Two separate builds are shipped: `vortex-dp-1.21.8/` (metadata declares
-1.21.7–1.21.8; runtime checks documented only for 1.21.8) and `vortex-dp/`
+Two separate builds are shipped: `vortex-dp-1.21.8/` (pack format 81; metadata
+and recorded runtime validation target 1.21.8 only) and `vortex-dp/`
 (exact target 26.4-snapshot-10, data pack format 128.0). There is no pre-1.21
 folder-layout build and no general Minecraft-version range claim. Renamed and
 reorganized from macroEngine-Datapack-v26.3; old-to-new names for this layout
