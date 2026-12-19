@@ -9,7 +9,7 @@ If a requirement is not written here, Vortex does not have it.
 
 | Pack root | Declared target | Folder layout | Validation recorded |
 |---|---|---|---|
-| `vortex-dp-1.21.8/` | `pack_format: 81`; description says 1.21.7–1.21.8 | Post-1.21 singular `function` / `tags/function` | Local 1.21.8 server tests are recorded for selected behaviors in `CHANGELOG.md`; this is not an exhaustive feature matrix and does not establish 1.21.7 runtime support. |
+| `vortex-dp-1.21.8/` | `pack_format: 81`; metadata names 1.21.8 only | Post-1.21 singular `function` / `tags/function` | Local 1.21.8 server tests are recorded for selected behaviors in `CHANGELOG.md`; this is not an exhaustive feature matrix, and 1.21.7 runtime support is not claimed. |
 | `vortex-dp/` | Minecraft **26.4-snapshot-10**, `min_format`/`max_format` **128** | Post-1.21 singular `function` / `tags/function` | The 0.5.0 port was validated on a local 26.4-snapshot-10 server under the lockdown in `AGENTS.md`. |
 
 These are two separate builds; do not read one pack's target as a range for
@@ -30,9 +30,9 @@ global.state_version`, see "State and migrations").
   such a release requires a separate legacy layout/build and version-specific
   validation; changing only `pack.mcmeta` is not enough.
 - No compatibility is claimed for versions beyond the exact targets above.
-  In particular, the 1.21.8 pack's metadata description is not evidence of
-  broad support across 1.21.x, and the 26.4 snapshot target is intentionally
-  not generalized to earlier or later snapshots.
+  The 1.21.8 build has selected runtime checks only on 1.21.8; sharing
+  `pack_format: 81` does not establish 1.21.7 support. The 26.4 snapshot
+  target is intentionally not generalized to earlier or later snapshots.
 
 ### 26.4-snapshot-10 version-sensitive features
 
